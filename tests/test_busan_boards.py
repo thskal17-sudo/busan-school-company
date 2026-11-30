@@ -802,3 +802,21 @@ def test_daycare_joboffer_board(fixture_bytes, rules):
     assert [judge(r.title, narrow, True) for r in rows] == [None, None]  # 보육교직원 채용은 강사 공고가 아님
     collector = BoardCollector(SOURCES["childcare_daycare_joboffer"], None, TODAY)
     assert collector.page_url(3).endswith("offset=20")
+
+
+def test_gallery_board_link_from_image_onclick():
+    """사진형 목록: 칸 안 사진의 onclick 주소와 제목 div (사상구청소년센터, 2026-11 개편)."""
+    from datetime import date as _date
+
+    from busan_jobs.collectors.board import parse_board
+
+    html = """<table><tr>
+      <td width='188'><img src="a.jpg" onClick="location.href='/sb51.php?md=V&idx=1830&startPage=0'"><br />
+        <div><img src='board/img/ic_notice.gif'> 2026년 방과후아카데미 강사 모집 </div></td>
+      <td width='188'><img src="b.jpg" onClick="location.href='/sb51.php?md=V&idx=1795&startPage=0'"><br />
+        <div> 청소년참여위원회 신청서 </div></td>
+    </tr></table>"""
+    opts = {"row_selector": "td:has(> img[onclick*='md=V'])", "title_selector": "div", "key_param": "idx"}
+    rows = parse_board(html, "https://www.yzzang.com/sb51.php", opts, _date(2026, 11, 30))
+    assert [(r.key, r.title) for r in rows] == [("1830", "2026년 방과후아카데미 강사 모집"), ("1795", "청소년참여위원회 신청서")]
+    assert rows[0].url.startswith("https://www.yzzang.com/sb51.php?md=V&idx=1830")

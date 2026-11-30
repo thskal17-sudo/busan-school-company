@@ -396,6 +396,11 @@ def parse_board(html: bytes | str, base_url: str, opts: dict, today: date) -> li
             # 부산외대 평생교육원 <tr onclick="window.location='/community_notice_detail/35'">)
             title = _clean((title_td or tr).get_text(" "))
             url, key, detail_ok = _resolve_link(soup, tr, tr, base_url, opts)
+        elif (clicky := tr.find(onclick=_LOCATION_HREF)) is not None:
+            # 사진형 목록: 칸 안의 사진에 주소 (사상구청소년센터 <td><img onClick="location.href='/sb51.php?md=V&idx=1830'">
+            # <div>제목</div></td>). 제목은 title_selector 로 고른다
+            title = _clean(tr.get_text(" "))
+            url, key, detail_ok = _resolve_link(soup, clicky, tr, base_url, opts)
         else:
             continue
         if opts.get("key_pattern"):

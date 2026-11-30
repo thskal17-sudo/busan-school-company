@@ -3278,8 +3278,10 @@ sources:
     enabled: true
     verified: true
     options:
-      # 같은 제작사 게시판: 제목 칸 <td onclick="location.href='?md=V&idx=글번호'">. 메뉴 표도 td onclick 이라 행을 지정
-      row_selector: "tr:has(> td[onclick*='md=V'])"
+      # 2026-11 사진형 목록으로 바뀜: <td><img onClick="location.href='/sb51.php?md=V&idx=글번호'"><div>제목</div></td>
+      # (11-25부터 0건). 글번호(idx)는 그대로
+      row_selector: "td:has(> img[onclick*='md=V'])"
+      title_selector: "div"
       key_param: idx
       include: [강사, 코치, 트레이너, 튜터, 활동지도자, 멘토]
       org_name: 사상구청소년센터
@@ -4433,8 +4435,9 @@ sources:
     pages: 1
     keyword_filter: true
     phase: 3
-    enabled: true
+    enabled: false
     verified: true
+    blocked: 2026-11 누리집(gongchang.or.kr)이 구글 Apps Script 페이지로 넘어가 게시판 주소가 404 (스크립트로 그리는 화면이라 못 읽음, 11-24부터 오류). 채용은 복지관협회 구인게시판(baswc_hire)·사회복지협의회(bswin_job)로 받음
     options:
       row_selector: "li:has(> div.info)"
       title_selector: "p.txt1 a"
