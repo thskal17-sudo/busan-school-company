@@ -2659,6 +2659,7 @@ sources:
     enabled: true
     verified: true
     options:
+      bot_ua: true  # 오래된 크롬 판 User-Agent 를 막는 호스팅 방화벽 (2026-12-01부터 403)
       # 그누보드 <li> 목록 (div.fz-subject · div.fz-date '09.23')
       row_selector: "li:has(a.list-subject)"
       title_selector: "a.list-subject"
@@ -3078,7 +3079,8 @@ sources:
     org_type: 청소년
     district: 부산전체
     collector: generic_board
-    url: https://www.busanyouth.net/sub/template.php?midx=48
+    # 2026-12 새 인증서가 busanyouth.net 이름만이라 www 없는 주소로 (www 는 인증서 이름 불일치)
+    url: https://busanyouth.net/sub/template.php?midx=48
     pages: 1
     keyword_filter: true
     phase: 3
@@ -3095,7 +3097,7 @@ sources:
     district: 부산전체
     collector: generic_board
     # 청소년수련관·문화의집·청소년센터·상담복지센터 등의 채용 공고가 모인다 (직원 채용이 대부분)
-    url: https://www.busanyouth.net/sub/template.php?midx=138
+    url: https://busanyouth.net/sub/template.php?midx=138  # www 없는 주소 (인증서 이름)
     pages: 2
     keyword_filter: true
     phase: 3
@@ -3278,10 +3280,9 @@ sources:
     enabled: true
     verified: true
     options:
-      # 2026-11 사진형 목록으로 바뀜: <td><img onClick="location.href='/sb51.php?md=V&idx=글번호'"><div>제목</div></td>
-      # (11-25부터 0건). 글번호(idx)는 그대로
-      row_selector: "td:has(> img[onclick*='md=V'])"
-      title_selector: "div"
+      # 표(<tr><td onclick="location.href='?md=V&idx=글번호'">)와 사진형(<td><img onClick="…md=V&idx=…"><div>제목</div></td>)
+      # 목록이 번갈아 나온다 (2026-11-25·12-03 0건). 둘 다 읽는다. 글번호(idx)는 같다
+      row_selector: "tr:has(> td[onclick*='md=V']), td:has(> img[onclick*='md=V'])"
       key_param: idx
       include: [강사, 코치, 트레이너, 튜터, 활동지도자, 멘토]
       org_name: 사상구청소년센터
@@ -5361,6 +5362,7 @@ sources:
     enabled: true
     verified: true
     options:
+      bot_ua: true  # 오래된 크롬 판 User-Agent 를 막는 호스팅 방화벽 (2026-12-01부터 403)
       key_pattern: "detail/(\\d+)"
       include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
       org_name: 연제구노인복지관

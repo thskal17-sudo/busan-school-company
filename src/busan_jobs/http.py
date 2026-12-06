@@ -11,6 +11,7 @@ Access) 항목에서 중간 인증서를 내려받아 신뢰 목록(certifi)에 
 
 일부 새올 서버(부산 남구·사상구)는 요청 머리글이 길면 '400 Bad Request (missing ':' separator)' 를 돌려준다.
 sources.yaml 에서 short_headers: true 로 지정한 호스트에는 Accept-Language 머리글을 빼고 보낸다.
+bot_ua: true 로 지정한 호스트에는 브라우저 꼴 없이 수집기라고만 밝힌 User-Agent 를 보낸다 (오래된 크롬 판을 막는 곳).
 
 접속 자체가 안 되는 서버(해외 접속 차단·장애)는 기다리는 시간이 전체 실행 시간을 잡아먹는다.
 연결 대기는 5초 한 번만 하고, 한 번 접속에 실패한 서버는 같은 실행 안에서 다시 기다리지
@@ -53,6 +54,10 @@ USER_AGENT = (
     "Chrome/128.0 Safari/537.36 BusanInstructorJobs/1.0 "
     "(+https://github.com/thskal17-sudo/busan-school-company)"
 )
+# 브라우저 꼴 없이 수집기라고만 밝히는 머리글. 오래된 크롬 판(위 Chrome/128.0)을 막는 호스팅 방화벽이 있는 곳
+# (부산서구문화원·연제구노인복지관, 2026-12-01부터 403)에 sources.yaml 의 bot_ua: true 로 쓴다.
+# 기본값은 그대로 둔다 (다른 330여 곳은 지금 머리글로 잘 읽히므로 바꿔서 생길 위험을 피함)
+BOT_USER_AGENT = "Mozilla/5.0 (compatible; BusanInstructorJobs/1.0; +https://github.com/thskal17-sudo/busan-school-company)"
 
 
 # 중계로 보내지 않는 주소 (커밋·푸시·Actions 는 러너에서 바로)
@@ -97,6 +102,7 @@ class Http:
         self._ca_bundles: dict[str, str] = {}
         self._unreachable: set[str] = set()
         self._short_headers: set[str] = set()
+        self._bot_ua: set[str] = set()
         self._lock = threading.Lock()
         self.kr_proxy = (kr_proxy if kr_proxy is not None else os.environ.get("KR_PROXY_URL", "")).strip() or None
         self._direct_hosts: set[str] = set()  # 중계로 닿지 않아 바로 접속하는 사이트
@@ -108,12 +114,14 @@ class Http:
         self.session.mount(f"https://{host}/", LegacyTLSAdapter(max_retries=self._retry))
 
     def setup_host(self, url: str, options: dict) -> None:
-        """sources.yaml 의 호스트별 연결 옵션을 적용한다 (legacy_tls, short_headers)."""
+        """sources.yaml 의 호스트별 연결 옵션을 적용한다 (legacy_tls, short_headers, bot_ua)."""
         host = urlsplit(url).hostname or ""
         if options.get("legacy_tls"):
             self.allow_legacy_tls(host)
         if options.get("short_headers"):
             self._short_headers.add(host)
+        if options.get("bot_ua"):
+            self._bot_ua.add(host)
 
     def forget_unreachable(self) -> None:
         """접속 실패로 기억해 둔 서버를 잊는다 (실행 끝에서 한 번 더 시도하기 전에)."""
@@ -136,6 +144,8 @@ class Http:
             kwargs.setdefault("verify", self._ca_bundles[host])
         if host in self._short_headers:
             kwargs["headers"] = {**(kwargs.get("headers") or {}), "Accept-Language": None}  # None = 세션 머리글에서 뺌
+        if host in self._bot_ua:
+            kwargs["headers"] = {**(kwargs.get("headers") or {}), "User-Agent": BOT_USER_AGENT}
         try:
             resp = self._send(method, url, host, kwargs)
         except requests.exceptions.SSLError as exc:
