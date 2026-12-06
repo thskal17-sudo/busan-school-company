@@ -1,0 +1,12 @@
+ours 403 https://www.seogucc.or.kr/bbs/board.php?
+bot_only 200 https://www.seogucc.or.kr/bbs/board.php?
+curl 200 https://www.seogucc.or.kr/bbs/board.php?
+chrome_new 200 https://www.seogucc.or.kr/bbs/board.php?
+no_chrome 200 https://www.seogucc.or.kr/bbs/board.php?
+req default headers w curl ua 200 {'User-Agent': 'curl/8.5.0', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}
+ours 403 http://www.yjsilver.com/board/notice/lis
+bot_only 200 http://www.yjsilver.com/board/notice/lis
+curl 200 http://www.yjsilver.com/board/notice/lis
+chrome_new 200 http://www.yjsilver.com/board/notice/lis
+no_chrome 200 http://www.yjsilver.com/board/notice/lis
+req default headers w curl ua 200 {'User-Agent': 'curl/8.5.0', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}
