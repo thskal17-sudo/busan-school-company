@@ -62,6 +62,17 @@ def short_name(name: str) -> str:
     return re.sub(r"\s+\([^()]*\)$", "", name)
 
 
+# 데일리 리포트 꾸밈 (메일 프로그램은 <style> 을 지우는 곳이 많아 모두 인라인 스타일, 배치는 표로)
+NAVY = "#1f3a5f"
+ORANGE = "#e8731c"
+INK = "#222222"
+MUTED = "#6b7280"
+LINE = "#e5e7eb"
+SOFT = "#f6f7f9"
+FONT = "'Malgun Gothic','Apple SD Gothic Neo',sans-serif"
+CHART_ROWS = 8  # 막대그림 한쪽에 보일 줄 수 (나머지는 '그 외')
+
+
 def html_body(
     today: date,
     new: list[Posting],
@@ -72,68 +83,224 @@ def html_body(
     *,
     catch_up: bool = False,
     attachment_note: str = "전체 목록은 첨부 엑셀을 확인하세요.",
+    active: list[Posting] | None = None,
 ) -> str:
-    problems = [r for r in results if r.is_problem]
-    unreachable = [r for r in results if r.is_unreachable]
-    parts = ["<div style=\"font-family:'Malgun Gothic',sans-serif;font-size:14px;color:#222\">"]
+    """울산판과 같은 꼴의 '데일리 리포트' 메일 (머리말·숫자 카드·신규·3일 안 마감·한눈에 보기·수집 현황·알림)."""
+    day = f"{today.year}년 {today.month}월 {today.day}일 ({WEEKDAYS[today.weekday()]})"
+    parts = [
+        f"<div style=\"background:{SOFT};padding:16px 0;font-family:{FONT};color:{INK}\">",
+        "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' "
+        "style='max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb'>",
+        "<tr><td style='padding:22px 24px 10px;text-align:center'>"
+        f"<div style='color:{ORANGE};font-size:12px;font-weight:bold;letter-spacing:1px'>강사잇다 · DAILY REPORT</div>"
+        f"<div style='font-size:22px;font-weight:bold;margin:6px 0 4px'>부산 강사 공고 데일리 리포트</div>"
+        f"<div style='color:{MUTED};font-size:13px'>{day} {'보충 수집' if catch_up else '수집'}</div>"
+        "</td></tr>",
+    ]
     if catch_up:
-        parts += [
-            f"<h2 style='margin:0 0 8px'>부산 강사 구인공고 {today.isoformat()} · 보충</h2>",
-            f"<p>앞선 수집 때 접속되지 않은 사이트 {len(results)}곳을 다른 수집 서버에서 다시 읽어"
-            f" 새로 찾은 공고 <b>{len(new)}</b>건입니다.</p>",
-            f"<p>{escape(attachment_note)}</p>",
-        ]
+        cards = [("보충 신규", len(new), ORANGE)]
+        intro = (
+            f"앞선 수집 때 접속되지 않은 사이트 {len(results)}곳을 다른 수집 서버에서 다시 읽어"
+            f" 새로 찾은 공고 {len(new)}건입니다."
+        )
     else:
-        parts += [
-            f"<h2 style='margin:0 0 8px'>부산 강사 구인공고 {today.isoformat()}</h2>",
-            f"<p>신규 <b>{len(new)}</b>건 · 마감임박(D-3) <b>{len(closing_soon)}</b>건 · 진행중 전체 <b>{active_count}</b>건</p>",
-            f"<p>{escape(attachment_note)}</p>",
-        ]
-    if problems:
-        items = "".join(f"<li>{escape(short_name(r.name))}: {escape(r.error[:200])}</li>" for r in problems)
-        parts.append(
-            "<div style='background:#fdecea;border:1px solid #f5c2c0;padding:8px 12px;margin:8px 0'>"
-            f"<b>⚠ 확인이 필요한 사이트 {len(problems)}곳</b> (사이트 개편 등으로 공고를 놓쳤을 수 있음)"
-            f"<ul style='margin:4px 0'>{items}</ul></div>"
-        )
-    if unreachable:
-        names = " · ".join(escape(short_name(r.name)) for r in unreachable)
-        parts.append(
-            "<div style='background:#f3f4f6;border:1px solid #d1d5db;padding:8px 12px;margin:8px 0;color:#444'>"
-            f"<b>접속 안 된 사이트 {len(unreachable)}곳</b> — 수집 서버(해외)의 접속을 막거나 일시 장애인 곳입니다."
-            " 다른 서버와 다음 실행에서 다시 수집하므로 따로 할 일은 없습니다."
-            f"<div style='font-size:13px;margin-top:4px'>{names}</div></div>"
-        )
-    parts.append(_table("신규 공고", new, today, limit))
-    if closing_soon:
-        parts.append(_table("마감임박", closing_soon, today, limit))
-    parts.append("<p style='color:#888;font-size:12px'>이 메일은 GitHub Actions 에서 매일 자동 발송됩니다.</p></div>")
+        cards = [("신규 공고", len(new), ORANGE), ("모집 중 공고", active_count, NAVY), ("3일 안 마감", len(closing_soon), NAVY)]
+        intro = ""
+    parts.append(_row(_cards(cards)))
+    if intro:
+        parts.append(_row(f"<p style='margin:0;font-size:14px'>{escape(intro)}</p>"))
+    parts.append(_row(_section("신규 공고") + _new_table(new, today, limit)))
+    if closing_soon and not catch_up:
+        parts.append(_row(_section("3일 안에 마감") + _soon_table(closing_soon, today, limit)))
+    if active and not catch_up:
+        parts.append(_row(_section(f"모집 중 공고 {len(active)}건 한눈에 보기") + _overview(active)))
+    parts.append(_row(_section("수집 현황") + _status(results, catch_up=catch_up)))
+    notes = [
+        attachment_note,
+        "마감일을 찾지 못한 공고는 '원문확인'으로 표시했습니다. 지원 전 반드시 원문 공고를 확인해 주세요.",
+        "원문 링크는 원래 기관 게시판 주소를 먼저 씁니다 (모음 게시판은 마감 뒤 글을 내리기도 함).",
+    ]
+    parts.append(_row(
+        f"<div style='background:#fff7ed;border:1px solid #fed7aa;padding:12px 14px;font-size:13px;line-height:1.6'>"
+        f"<b style='color:{ORANGE}'>유념해 주세요</b>"
+        + "".join(f"<div>· {escape(n)}</div>" for n in notes)
+        + "</div>"
+    ))
+    parts.append(
+        f"<tr><td style='background:{NAVY};color:#cbd5e1;text-align:center;font-size:12px;padding:12px'>"
+        "강사잇다 · gangsaitda.com · 매일 자동 생성 메일</td></tr></table></div>"
+    )
     return "".join(parts)
 
 
-def _table(title: str, postings: list[Posting], today: date, limit: int) -> str:
+def _row(inner: str) -> str:
+    return f"<tr><td style='padding:8px 24px'>{inner}</td></tr>"
+
+
+def _section(title: str) -> str:
+    return (
+        f"<div style='background:{NAVY};color:#ffffff;font-weight:bold;font-size:15px;"
+        f"padding:8px 12px;margin:10px 0 6px'>{escape(title)}</div>"
+    )
+
+
+def _cards(cards: list[tuple[str, int, str]]) -> str:
+    cells = "".join(
+        f"<td style='border:1px solid {LINE};padding:10px 12px;width:{100 // len(cards)}%'>"
+        f"<div style='color:{MUTED};font-size:12px'>{escape(label)}</div>"
+        f"<div style='color:{color};font-size:24px;font-weight:bold'>{value}<span style='font-size:14px'>건</span></div></td>"
+        for label, value, color in cards
+    )
+    return f"<table role='presentation' width='100%' cellspacing='6' cellpadding='0'><tr>{cells}</tr></table>"
+
+
+def _th(text: str, align: str = "left") -> str:
+    return (
+        f"<th style='background:{SOFT};color:{MUTED};font-size:12px;font-weight:normal;text-align:{align};"
+        f"padding:6px 8px;border-bottom:1px solid {LINE}'>{text}</th>"
+    )
+
+
+def _td(inner: str, extra: str = "") -> str:
+    return f"<td style='padding:7px 8px;border-bottom:1px solid {LINE};font-size:13px;vertical-align:top;{extra}'>{inner}</td>"
+
+
+def _title_link(p: Posting) -> str:
+    return (
+        f"{escape(p.title)} <a href='{escape(p.url, quote=True)}' "
+        f"style='color:{ORANGE};font-size:12px;text-decoration:none;white-space:nowrap'>원문 ↗</a>"
+    )
+
+
+def _place(p: Posting) -> str:
+    d = (p.district or "").strip()
+    d = re.sub(r"^부산(광역시)?\s*", "", d)
+    return d if d and d != "전체" else "부산 전체"
+
+
+def _deadline(p: Posting, today: date) -> str:
+    if p.deadline is None:
+        return f"<span style='color:{MUTED}'>원문확인</span>"
+    return f"{p.deadline.month}/{p.deadline.day}"
+
+
+def _table(head: str, rows: list[str]) -> str:
+    return (
+        "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' style='border-collapse:collapse'>"
+        f"<tr>{head}</tr>" + "".join(rows) + "</table>"
+    )
+
+
+def _new_table(postings: list[Posting], today: date, limit: int) -> str:
     if not postings:
-        return f"<h3>{escape(title)}</h3><p>없음</p>"
+        return f"<p style='color:{MUTED};font-size:13px;margin:6px 0'>오늘 새로 올라온 공고가 없습니다.</p>"
+    rows = [
+        "<tr>"
+        + _td(escape(p.org_name or p.org_type), "width:24%")
+        + _td(_title_link(p))
+        + _td(escape(_place(p)), "white-space:nowrap")
+        + _td(_deadline(p, today), "white-space:nowrap;text-align:right")
+        + "</tr>"
+        for p in postings[:limit]
+    ]
+    more = (
+        f"<p style='color:{MUTED};font-size:12px;margin:6px 0'>…외 {len(postings) - limit}건 (첨부 엑셀 참고)</p>"
+        if len(postings) > limit else ""
+    )
+    return _table(_th("기관") + _th("공고") + _th("지역") + _th("마감", "right"), rows) + more
+
+
+def _soon_table(postings: list[Posting], today: date, limit: int) -> str:
     rows = []
     for p in postings[:limit]:
-        rows.append(
-            "<tr>"
-            f"<td style='white-space:nowrap'>{escape(dday_label(p.deadline, today))}</td>"
-            f"<td>{escape(p.category)}</td>"
-            f"<td>{escape(p.org_name or p.org_type)}</td>"
-            f"<td><a href='{escape(p.url, quote=True)}'>{escape(p.title)}</a></td>"
-            "</tr>"
+        label = dday_label(p.deadline, today)
+        color = "#dc2626" if label in ("D-day", "D-1") else ORANGE
+        badge = (
+            f"<span style='display:inline-block;min-width:38px;text-align:center;background:{color};color:#fff;"
+            f"font-size:11px;font-weight:bold;padding:2px 4px;border-radius:3px'>{escape(label)}</span>"
         )
-    more = f"<p>…외 {len(postings) - limit}건 (첨부 엑셀 참고)</p>" if len(postings) > limit else ""
-    th = "style='background:#1f4e78;color:#fff;padding:4px 8px;text-align:left'"
-    return (
-        f"<h3>{escape(title)} ({len(postings)})</h3>"
-        "<table cellspacing='0' cellpadding='4' style='border-collapse:collapse;border:1px solid #ddd'>"
-        f"<tr><th {th}>마감</th><th {th}>분야</th><th {th}>기관</th><th {th}>제목</th></tr>"
-        + "".join(rows)
-        + "</table>"
-        + more
+        rows.append(
+            "<tr>" + _td(badge, "width:50px") + _td(escape(p.org_name or p.org_type), "width:24%")
+            + _td(_title_link(p)) + _td(_deadline(p, today), "white-space:nowrap;text-align:right") + "</tr>"
+        )
+    return _table(_th("D-day") + _th("기관") + _th("공고") + _th("마감", "right"), rows)
+
+
+def _bars(title: str, counts: list[tuple[str, int]], color: str) -> str:
+    top = max((n for _, n in counts), default=1) or 1
+    rows = "".join(
+        "<tr>"
+        f"<td style='font-size:12px;padding:3px 6px 3px 0;white-space:nowrap;width:34%'>{escape(name)}</td>"
+        "<td style='padding:3px 0'>"
+        f"<div style='background:{color};height:12px;width:{max(4, round(n / top * 100))}%'></div></td>"
+        f"<td style='font-size:12px;padding:3px 0 3px 6px;text-align:right;width:28px'>{n}</td>"
+        "</tr>"
+        for name, n in counts
     )
+    return (
+        f"<div style='font-size:13px;font-weight:bold;margin:4px 0'>{escape(title)}</div>"
+        f"<table role='presentation' width='100%' cellspacing='0' cellpadding='0'>{rows}</table>"
+    )
+
+
+def _top(values: list[str]) -> list[tuple[str, int]]:
+    counts: dict[str, int] = {}
+    for v in values:
+        counts[v] = counts.get(v, 0) + 1
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    if len(ranked) > CHART_ROWS:
+        rest = sum(n for _, n in ranked[CHART_ROWS - 1:])
+        ranked = ranked[:CHART_ROWS - 1] + [("그 외", rest)]
+    return ranked
+
+
+def _overview(active: list[Posting]) -> str:
+    by_place = _bars("지역별", _top([_place(p) for p in active]), ORANGE)
+    by_type = _bars("기관 유형별", _top([p.org_type or "기타" for p in active]), NAVY)
+    return (
+        "<table role='presentation' width='100%' cellspacing='0' cellpadding='0'><tr>"
+        f"<td style='width:50%;vertical-align:top;padding-right:10px'>{by_place}</td>"
+        f"<td style='width:50%;vertical-align:top;padding-left:10px'>{by_type}</td>"
+        "</tr></table>"
+    )
+
+
+def _status(results: list[SourceResult], *, catch_up: bool) -> str:
+    groups: dict[str, list[SourceResult]] = {}
+    for r in results:
+        groups.setdefault(r.org_type or "기타", []).append(r)
+    rows = []
+    for name, rs in sorted(groups.items(), key=lambda kv: -len(kv[1])):
+        bad = sum(1 for r in rs if r.state != "정상")
+        rows.append(
+            "<tr>" + _td(escape(name)) + _td(str(len(rs)), "text-align:right")
+            + _td(str(len(rs) - bad), "text-align:right")
+            + _td(str(bad), f"text-align:right;{'color:#dc2626;font-weight:bold' if bad else ''}") + "</tr>"
+        )
+    bad_all = sum(1 for r in results if r.state != "정상")
+    rows.append(
+        "<tr>" + _td("<b>합계</b>") + _td(f"<b>{len(results)}</b>", "text-align:right")
+        + _td(f"<b>{len(results) - bad_all}</b>", "text-align:right") + _td(f"<b>{bad_all}</b>", "text-align:right") + "</tr>"
+    )
+    out = [_table(_th("구분") + _th("수집처", "right") + _th("정상", "right") + _th("오류", "right"), rows)]
+    problems = [r for r in results if r.is_problem]
+    unreachable = [r for r in results if r.is_unreachable]
+    if problems:
+        items = "".join(f"<li>{escape(short_name(r.name))}: {escape(r.error[:200])}</li>" for r in problems)
+        out.append(
+            "<div style='background:#fdecea;border:1px solid #f5c2c0;padding:8px 12px;margin:8px 0;font-size:13px'>"
+            f"<b>⚠ 확인이 필요한 사이트 {len(problems)}곳</b> (사이트 개편 등으로 공고를 놓쳤을 수 있음)"
+            f"<ul style='margin:4px 0;padding-left:18px'>{items}</ul></div>"
+        )
+    if unreachable:
+        names = " · ".join(escape(short_name(r.name)) for r in unreachable)
+        out.append(
+            f"<div style='background:{SOFT};border:1px solid #d1d5db;padding:8px 12px;margin:8px 0;color:#444;font-size:13px'>"
+            f"<b>접속 안 된 사이트 {len(unreachable)}곳</b> — 수집 서버(해외)의 접속을 막거나 일시 장애인 곳입니다."
+            " 다른 서버와 다음 실행에서 다시 수집하므로 따로 할 일은 없습니다."
+            f"<div style='font-size:12px;margin-top:4px'>{names}</div></div>"
+        )
+    return "".join(out)
 
 
 def text_body(today: date, new: list[Posting], attachment_note: str = "전체 목록은 첨부 엑셀을 확인하세요.") -> str:
