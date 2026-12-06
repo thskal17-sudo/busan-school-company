@@ -165,3 +165,22 @@ def test_legacy_tls_applies_through_proxy():
     assert ctx is not None
     assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
     assert ctx.minimum_version == ssl.TLSVersion.TLSv1
+
+
+def test_bot_ua_host_gets_plain_bot_user_agent():
+    """bot_ua: true 인 호스트에만 브라우저 꼴 없는 수집기 User-Agent 를 보낸다 (오래된 크롬 판을 막는 곳)."""
+    from busan_jobs.http import BOT_USER_AGENT, USER_AGENT
+
+    http = Http(min_interval=0)
+    sent = []
+
+    def fake(method, url, **kwargs):
+        merged = {**http.session.headers, **(kwargs.get("headers") or {})}
+        sent.append(merged["User-Agent"])
+        return _Resp()
+
+    http.session.request = fake
+    http.setup_host("https://www.seogucc.or.kr/bbs/board.php?bo_table=notice", {"bot_ua": True})
+    http.get("https://www.seogucc.or.kr/bbs/board.php?bo_table=notice")
+    http.get("https://www.example.or.kr/list")
+    assert sent == [BOT_USER_AGENT, USER_AGENT]
