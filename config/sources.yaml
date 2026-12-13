@@ -179,6 +179,7 @@ sources:
     enabled: true
     verified: true
     options:
+      company_contract: true  # 업체위탁 게시판: 강사잇다 양식·데일리 리포트에서 빼고 '업체위탁' 메일로 따로 보냄
       page_param: currPage
       link_attr: data-id
       link_template: "https://home.pen.go.kr/aftersc/na/ntt/selectNttInfo.do?mi=18390&bbsId=5553&nttSn={0}"

@@ -46,6 +46,23 @@ def judge(
     return "모집중"
 
 
+# 업체(법인·단체)에 맡기는 위탁·용역 공고. 강사 개인이 지원하는 공고가 아니라 강사잇다에 올리지 않고 따로 알린다
+# ('개인위탁 외부강사 모집'은 개인 공고. '용역 강사 채용'·'사단법인 ○○ 지도자 모집'처럼 개인을 뽑는 글은 걸리지 않게 좁힌다)
+_COMPANY = re.compile(
+    r"업체\s*위탁|위탁\s*업체|업체\s*모집|운영\s*용역|용역\s*(?:입찰|공고|제안)|입찰\s*(?:재)?공고|"
+    r"규격\s*[·･ㆍ.]?\s*가격|수의\s*계약|위탁\s*운영\s*기관|운영\s*기관\s*(?:모집|선정)"
+)
+
+
+def is_company_contract(title: str, source_options: dict | None = None) -> bool:
+    """업체위탁(법인·단체 대상 위탁·용역) 공고인가. 게시판 전체가 업체위탁이면 sources.yaml 의 company_contract: true."""
+    if source_options and source_options.get("company_contract"):
+        return True
+    if "개인위탁" in _squash(title):
+        return False
+    return bool(_COMPANY.search(title or ""))
+
+
 def categorize(title: str, org_name: str, rules: Rules) -> str:
     """위에서부터 먼저 맞는 분야. '!' 로 시작하는 단어가 있으면 그 분야는 건너뛴다."""
     text = f"{title} {org_name}"
