@@ -303,6 +303,46 @@ def _status(results: list[SourceResult], *, catch_up: bool) -> str:
     return "".join(out)
 
 
+def company_subject(today: date, new_count: int, *, catch_up: bool = False) -> str:
+    day = f"{today.month}/{today.day}({WEEKDAYS[today.weekday()]})"
+    return f"[부산 업체위탁] {day} {'보충 ' if catch_up else ''}신규 {new_count}건"
+
+
+def company_html_body(today: date, new: list[Posting], active: list[Posting], limit: int = 50) -> str:
+    """업체위탁(법인·단체 대상 위탁·용역) 공고만 따로 알리는 메일. 강사잇다에 올리지 않는 공고라 첨부 양식이 없다."""
+    day = f"{today.year}년 {today.month}월 {today.day}일 ({WEEKDAYS[today.weekday()]})"
+    others = [p for p in active if p not in new]
+    parts = [
+        f"<div style=\"background:{SOFT};padding:16px 0;font-family:{FONT};color:{INK}\">",
+        "<table role='presentation' width='100%' cellspacing='0' cellpadding='0' "
+        "style='max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #e5e7eb'>",
+        "<tr><td style='padding:22px 24px 10px;text-align:center'>"
+        f"<div style='color:{ORANGE};font-size:12px;font-weight:bold;letter-spacing:1px'>강사잇다 · 업체위탁 알림</div>"
+        "<div style='font-size:22px;font-weight:bold;margin:6px 0 4px'>부산 업체위탁 공고</div>"
+        f"<div style='color:{MUTED};font-size:13px'>{day} 수집</div></td></tr>",
+        _row(_cards([("신규 업체위탁", len(new), ORANGE), ("모집 중 업체위탁", len(active), NAVY)])),
+        _row(
+            f"<p style='margin:0;font-size:13px;color:{MUTED}'>법인·단체에 맡기는 위탁·용역(입찰·수의계약) 공고입니다. "
+            "강사 개인이 지원하는 공고가 아니라 강사잇다 올리기 양식과 데일리 리포트에서는 뺐습니다.</p>"
+        ),
+        _row(_section("신규 업체위탁 공고") + _new_table(new, today, limit)),
+    ]
+    if others:
+        parts.append(_row(_section(f"그 밖에 모집 중인 업체위탁 공고 {len(others)}건") + _new_table(others, today, limit)))
+    parts.append(
+        f"<tr><td style='background:{NAVY};color:#cbd5e1;text-align:center;font-size:12px;padding:12px'>"
+        "강사잇다 · gangsaitda.com · 매일 자동 생성 메일</td></tr></table></div>"
+    )
+    return "".join(parts)
+
+
+def company_text_body(today: date, new: list[Posting]) -> str:
+    lines = [f"부산 업체위탁 공고 {today.isoformat()} - 신규 {len(new)}건", ""]
+    for p in new:
+        lines.append(f"- [{dday_label(p.deadline, today)}] {p.org_name} | {p.title}\n  {p.url}")
+    return "\n".join(lines)
+
+
 def text_body(today: date, new: list[Posting], attachment_note: str = "전체 목록은 첨부 엑셀을 확인하세요.") -> str:
     lines = [f"부산 강사 구인공고 {today.isoformat()} - 신규 {len(new)}건", ""]
     for p in new:

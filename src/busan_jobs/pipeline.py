@@ -12,7 +12,7 @@ import requests
 
 from .attachments import extract_text, find_attachments
 from .body import body_text, notice_excerpt
-from .classify import categorize, judge
+from .classify import categorize, is_company_contract, judge
 from .collectors import COLLECTORS, NotConfigured
 from .config import DEFAULT_CONFIG_DIR, Rules, Source, load_deadline_fixes, load_rules, load_settings, source_rules
 from .dates import extract_deadline, first_period_end
@@ -21,7 +21,10 @@ from .gangsaitda import TEMPLATE_NAME, build_gangsaitda
 from .http import HostUnreachable, Http, is_connect_failure
 from .jobinfo import INFO_VERSION, extract_info
 from .matching import finished_by
-from .mailer import MailConfig, build_message, html_body, send, subject_line, text_body
+from .mailer import (
+    MailConfig, build_message, company_html_body, company_subject, company_text_body, html_body, send, subject_line,
+    text_body,
+)
 from .models import Posting, SourceResult, now_kst
 from .report_excel import build_report, sort_key
 from .school_district import fill_districts
@@ -41,6 +44,9 @@ class RunOutcome:
     mailed: bool = False
     source_names: dict[str, str] = field(default_factory=dict)
     upload_path: Path | None = None  # 메일에 붙이는 강사잇다 양식 (마감 전 공고 전부)
+    company_new: list[Posting] = field(default_factory=list)  # 업체위탁 공고 (따로 메일)
+    company_active: list[Posting] = field(default_factory=list)
+    company_mailed: bool = False
 
 
 def select_sources(sources: list[Source], only: list[str] | None, max_phase: int) -> list[Source]:
@@ -344,6 +350,12 @@ def run(
         swapped = prefer_original_links(new, store, settings.sources) + prefer_original_links(active, store, settings.sources)
         if swapped:
             log.info("모음 게시판 공고의 원문 링크 %d건을 원래 기관 게시판 주소로 바꿈", swapped)
+        # 업체위탁(법인·단체 대상 위탁·용역) 공고는 강사잇다 양식·데일리 리포트에서 빼고 따로 메일로 알린다
+        company_new = [p for p in new if is_company(p, settings.sources)]
+        company_active = [p for p in active if is_company(p, settings.sources)]
+        new = [p for p in new if p not in company_new]
+        active = [p for p in active if p not in company_active]
+        closing_soon = [p for p in closing_soon if p not in company_active]
         suffix = "_보충" if catch_up else ""
         # 수집현황까지 담은 보고서는 Actions 보관용, 메일에는 강사잇다 올리기 양식을 붙인다
         report_path = build_report(
@@ -354,7 +366,8 @@ def run(
             out_dir / f"강사잇다_부산_{today.isoformat()}{suffix}.xlsx", active, source_names, _template(config_dir)
         )
         outcome = RunOutcome(
-            today, results, new, closing_soon, active, report_path, source_names=source_names, upload_path=upload_path
+            today, results, new, closing_soon, active, report_path, source_names=source_names, upload_path=upload_path,
+            company_new=company_new, company_active=company_active,
         )
 
         if send_mail and (new or not catch_up):
@@ -374,13 +387,30 @@ def run(
                 upload_path,
             )
             send(cfg, msg)
+            outcome.mailed = True
+        if send_mail and company_new:
+            cfg = MailConfig.from_env()
+            send(cfg, build_message(
+                cfg,
+                company_subject(today, len(company_new), catch_up=catch_up),
+                company_html_body(today, company_new, company_active),
+                company_text_body(today, company_new),
+                None,
+            ))
+            outcome.company_mailed = True
+        if outcome.mailed or outcome.company_mailed:
             # 오래돼서 신규에서 뺀 글도 함께 '보냄' 처리해서 다음 날 다시 거르지 않게 한다
             store.mark_reported([p.uid for p in pending], now_kst())
             store.commit()
-            outcome.mailed = True
         return outcome
     finally:
         store.close()
+
+
+def is_company(p: Posting, sources) -> bool:
+    """업체위탁 공고인가 (classify.is_company_contract + 게시판 옵션 company_contract)."""
+    opts = next((s.options for s in sources if s.id == p.source_id), None)
+    return is_company_contract(p.title, opts)
 
 
 def relay_source_ids(sources) -> set[str]:

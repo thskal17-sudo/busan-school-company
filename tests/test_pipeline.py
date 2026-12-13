@@ -324,3 +324,48 @@ def test_mail_separates_unreachable_sites_from_real_problems():
     assert "확인이 필요한 사이트 1곳" in html and "부산시설공단 - 강습위탁: 목록에서 글을 하나도 읽지 못함" in html
     assert "접속 안 된 사이트 2곳" in html and "나라일터 모집공고 · 중구청 채용공고(새올)" in html
     assert "기관명에" not in html and "부산도서관" not in html
+
+
+def test_company_contract_posts_go_to_separate_mail(env, monkeypatch):
+    """업체위탁(위탁·용역) 공고는 강사잇다 양식·데일리 리포트에서 빼고 '업체위탁' 메일로 따로 보낸다."""
+    tmp_path, config, sent = env
+    company = Posting("fake", "2027학년도 신도초 방과후학교 프로그램(영어) 강사 운영 용역 공고(규격가격동시)",
+                      "https://example.org/9", "9", "신도초등학교", deadline=date(2026, 10, 2))
+    monkeypatch.setattr(__import__(__name__), "POSTS", POSTS + [company])
+    outcome = run(tmp_path, config, send_mail=True)
+
+    assert [p.title for p in outcome.company_new] == [company.title]
+    assert company.title not in [p.title for p in outcome.new + outcome.active]
+    assert outcome.mailed and outcome.company_mailed and len(sent) == 2
+    daily, company_mail = sent
+    assert "신규 2건" in daily["Subject"]
+    assert company_mail["Subject"] == "[부산 업체위탁] 9/26(토) 신규 1건"
+    assert company.title in company_mail.get_body(("html",)).get_content()
+    assert not list(company_mail.iter_attachments())
+    upload = load_workbook(outcome.upload_path)["공고"]
+    assert company.title not in [upload.cell(row=r, column=1).value for r in range(2, upload.max_row + 1)]
+
+    # 다음 실행에는 둘 다 다시 보내지 않는다 (업체위탁 메일은 새 글이 없으면 안 감)
+    sent.clear()
+    outcome = run(tmp_path, config, send_mail=True)
+    assert not outcome.company_mailed and len(sent) == 1
+
+
+def test_is_company_contract_titles():
+    from busan_jobs.classify import is_company_contract
+
+    company = [
+        "2027학년도 사동초 방과후학교 업체위탁(수의계약) 모집 공고_피아노",
+        "2026학년도 서명초 특수 맞춤형 무상방과후프로그램 위탁 업체 모집 공고",
+        "2027학년도 양동초 무상 방과후학교 프로그램 위탁 운영 용역 2단계 [규격가격동시] 입찰 공고",
+        "2027학년도 괴정초 방과후 프로그램 수의계약 공고(영어, 수학)",
+    ]
+    person = [
+        "2026학년도 동신초등학교 무상 방과후 프로그램 개인위탁강사 모집 재공고",
+        "금정국민체육센터 용역 강사 채용 공고",
+        "사단법인 부산진구스포츠클럽 수영 전문선수반 지도자 모집공고",
+        "2027학년도 인천유치원 (법인)방과후과정 교사 채용",
+    ]
+    assert all(is_company_contract(t) for t in company)
+    assert not any(is_company_contract(t) for t in person)
+    assert is_company_contract("방과후 프로그램 공고", {"company_contract": True})
