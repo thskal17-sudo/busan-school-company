@@ -2979,6 +2979,92 @@ sources:
       org_fixed: true
       include: [강사, 튜터, 멘토, 코치, 지도자, 인력풀]
 
+  # 기초문화재단 (부산문화재단 누리집 '유관기관'의 부산진문화재단·부산남구문화재단, 2026-12-13 국내 중계로 확인).
+  # 금정문화재단과 같이 공지·채용·공고 게시판을 받고 강사·지도자 글만 거른다 (구립 합창단 지도자·문화예술교육 강사 등)
+  - id: bncf_notice
+    name: 부산남구문화재단 - 공지사항
+    org_type: 문화센터
+    district: 남구
+    collector: generic_board
+    url: https://www.bncf.or.kr/board/1015
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      org_name: 부산남구문화재단
+      org_fixed: true
+      include: [강사, 튜터, 멘토, 코치, 지도자, 트레이너, 인력풀]
+
+  - id: bncf_hire
+    name: 부산남구문화재단 - 채용공고
+    org_type: 문화센터
+    district: 남구
+    collector: generic_board
+    url: https://www.bncf.or.kr/board/1148
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      org_name: 부산남구문화재단
+      org_fixed: true
+      include: [강사, 튜터, 멘토, 코치, 지도자, 트레이너, 인력풀, 문화예술교육사]
+
+  - id: bncf_gonggo
+    name: 부산남구문화재단 - 공고 안내 (구립 합창단 지도자 모집 등)
+    org_type: 문화센터
+    district: 남구
+    collector: generic_board
+    url: https://www.bncf.or.kr/board/1158
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      org_name: 부산남구문화재단
+      org_fixed: true
+      include: [강사, 튜터, 멘토, 코치, 지도자, 트레이너, 인력풀]
+
+  - id: bsjincf_notice
+    name: 부산진문화재단 - 공지사항 (백양문화예술회관 포함)
+    org_type: 문화센터
+    district: 부산진구
+    collector: generic_board
+    url: https://www.bsjincf.or.kr/02_new/new01.asp
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      # 제목 링크가 javascript:ViewFunc(3729) → new01_view.asp 에 idx 를 넘김 (GET 으로 열림)
+      link_template: "https://www.bsjincf.or.kr/02_new/new01_view.asp?idx={0}"
+      key_param: idx
+      org_name: 부산진문화재단
+      include: [강사, 튜터, 멘토, 코치, 지도자, 트레이너, 인력풀]
+
+  - id: bsjincf_hire
+    name: 부산진문화재단 - 채용공고
+    org_type: 문화센터
+    district: 부산진구
+    collector: generic_board
+    url: https://www.bsjincf.or.kr/02_new/new02.asp
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      # 제목 링크가 javascript:ViewFunc(3729) → new02_view.asp 에 idx 를 넘김 (GET 으로 열림)
+      link_template: "https://www.bsjincf.or.kr/02_new/new02_view.asp?idx={0}"
+      key_param: idx
+      org_name: 부산진문화재단
+      include: [강사, 튜터, 멘토, 코치, 지도자, 트레이너, 인력풀, 문화예술교육사]
+
   # 문화센터 다시 찾기 2차 (2026-10-04): 미디어센터·영화관·국악원·미술관처럼 강좌를 여는 공공 문화시설
   - id: media_kcmf_busan_notice
     name: 시청자미디어재단 부산시청자미디어센터 - 공지사항 (체험·보조강사 모집)
@@ -6055,3 +6141,4 @@ sources:
   # - 목록을 스크립트로 그림: 안전보건공단(kosha.or.kr/landing), 도로교통공단, 서민금융진흥원·신용회복위원회 공지, 국립부산과학관
   # - 보안 정책으로 자동 접속 차단: 부산디자인진흥원(dcb.or.kr), 부산교통공사(humetro.busan.kr)
   # - 인증서 문제(검증을 끄지 않음): 부산사회서비스원(bsi.or.kr), 부산광역정신건강복지센터(이름 불일치), 부산청소년활동진흥센터(자체 서명)
+
