@@ -4219,8 +4219,149 @@ sources:
   # 프로그램 강사 모집('웰빙댄스 강사', '웃음치료 강사', '스마트폰 교육 강사')이 있어 공지·채용 게시판을 함께 받는다.
   # 작성자 칸은 '관리자'·'복지관 관리자' 같은 계정이라 기관명은 복지관 이름으로 고정(org_fixed)
   # SW_bbs: 표 목록(기본)과 <li> 목록형(li:has(> div.info)) 두 가지. zipEncode 값은 누리집 메뉴 링크 그대로
-  # 넣지 않은 곳: 동래·몰운대·연산(자동 접속 확인 cupid.js, 우회하지 않음), 금곡·백양·다대·두송·반송·성지(해외 접속 403),
-  #   동구·부산종합(수영)(접속한 쪽 IP 로 되돌려 보냄), 부산기독교(연결을 끊음), 화정(목록이 빈 응답), 남구(네이버 블로그만)
+  # 넣지 않은 곳 (2026-12-14 다시 확인): 백양(bychild.sc.or.kr)·부산기독교(lovesw.org) 국내 중계로도 접속 오류,
+  #   화정(hwajung.saem.or.kr 프레임 빈 화면), 두송(누리집을 찾지 못함), 남구(네이버 블로그만), 공창(구글 Apps Script 페이지).
+  #   이곳들 채용은 협회 구인게시판(baswc_hire)으로 받는다
+
+  # 2026-12-14 다시 조사해 넣은 종합사회복지관 9곳 (부산시 복지시설 목록·검색으로 누리집을 찾아 국내 중계로 확인).
+  # 예전에 '해외 접속 403'·'자동 접속 확인'으로 뺐던 곳 중 지금 열리는 곳. robots.txt 는 모두 허용(또는 없음)
+  - id: cw_geumgok_notice
+    name: 금곡종합사회복지관 - 공지사항
+    org_type: 복지관
+    district: 북구
+    collector: generic_board
+    url: "http://www.geumgok.or.kr/05/01.php"  # https 는 인증서 이름이 달라 http 주소 (검증을 끄지 않음)
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      key_param: uid
+      org_name: 금곡종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
+
+  - id: cw_seongji_notice
+    name: 성지종합사회복지관 - 공지사항 (교육문화 프로그램 강사 모집 등)
+    org_type: 복지관
+    district: 부산진구
+    collector: generic_board
+    url: "https://seongji.or.kr/noticeboard"
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      key_pattern: "(?:document_srl=|/noticeboard/)(\\d+)"
+      org_name: 성지종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
+
+  - id: cw_molun_notice
+    name: 몰운대종합사회복지관 - 공지사항
+    org_type: 복지관
+    district: 사하구
+    collector: generic_board
+    url: "https://www.molun.org/bbs/board.php?bo_table=board01"
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      key_param: wr_id
+      org_name: 몰운대종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
+
+  - id: cw_yeonsan_notice
+    name: 연산종합사회복지관 - 공지사항
+    org_type: 복지관
+    district: 연제구
+    collector: generic_board
+    url: "https://yjys8638360.or.kr/sub4_1"
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      key_pattern: "(?:document_srl=|/sub4_1/)(\\d+)"
+      org_name: 연산종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
+
+  - id: cw_dadae_notice
+    name: 다대종합사회복지관 - 공지사항 (프로그램 강사 모집 등)
+    org_type: 복지관
+    district: 사하구
+    collector: generic_board
+    url: "https://www.dadaeswc.or.kr/?pagecode=P000000103"
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      # 제목 링크가 javascript:fn_boardView('16666') → ?pagecode=…&command=View&idx= (board.js)
+      link_template: "https://www.dadaeswc.or.kr/?pagecode=P000000103&command=View&idx={0}"
+      key_param: idx
+      org_name: 다대종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
+
+  - id: cw_donggu_notice
+    name: 동구종합사회복지관 - 공지사항
+    org_type: 복지관
+    district: 동구
+    collector: generic_board
+    url: "https://www.dongguswc.or.kr/notice"
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      key_pattern: "/notice/(\\d+)"
+      org_name: 동구종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
+
+  - id: cw_dongnae_notice
+    name: 동래종합사회복지관 - 기관소식
+    org_type: 복지관
+    district: 동래구
+    collector: generic_board
+    url: "https://dncc.or.kr/notice"
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      key_pattern: "/notice/(\\d+)"
+      org_name: 동래종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
+
+  - id: cw_bansong_notice
+    name: 반송종합사회복지관 - 공지사항
+    org_type: 복지관
+    district: 해운대구
+    collector: generic_board
+    url: "https://www.bsymca.org/notice"
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
+      key_pattern: "/notice/(\\d+)"
+      org_name: 반송종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
 
   - id: cw_gangseo_notice
     name: 강서구종합사회복지관 - 공지사항
@@ -6141,4 +6282,5 @@ sources:
   # - 목록을 스크립트로 그림: 안전보건공단(kosha.or.kr/landing), 도로교통공단, 서민금융진흥원·신용회복위원회 공지, 국립부산과학관
   # - 보안 정책으로 자동 접속 차단: 부산디자인진흥원(dcb.or.kr), 부산교통공사(humetro.busan.kr)
   # - 인증서 문제(검증을 끄지 않음): 부산사회서비스원(bsi.or.kr), 부산광역정신건강복지센터(이름 불일치), 부산청소년활동진흥센터(자체 서명)
+
 
