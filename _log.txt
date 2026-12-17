@@ -1,0 +1,45 @@
+== proxy https://cei.kit.ac.kr/cei/index.php?pCode=MN0000028
+how to fix it, please visit the webpage mentioned above.
+000 https://cei.kit.ac.kr/cei/index.php?pCode=MN0000028 0
+
+== proxy https://cei.kit.ac.kr/
+how to fix it, please visit the webpage mentioned above.
+000 https://cei.kit.ac.kr/ 0
+
+== proxy http://cei.kit.ac.kr/cei/index.php?pCode=MN0000028
+how to fix it, please visit the webpage mentioned above.
+000 https://cei.kit.ac.kr/cei/index.php?pCode=MN0000028 0
+
+== proxy https://www.kit.ac.kr/
+how to fix it, please visit the webpage mentioned above.
+000 https://www.kit.ac.kr/ 0
+
+== direct https://cei.kit.ac.kr/cei/index.php?pCode=MN0000028
+how to fix it, please visit the webpage mentioned above.
+000 https://cei.kit.ac.kr/cei/index.php?pCode=MN0000028 0
+
+== direct https://cei.kit.ac.kr/
+how to fix it, please visit the webpage mentioned above.
+000 https://cei.kit.ac.kr/ 0
+
+== direct http://cei.kit.ac.kr/cei/index.php?pCode=MN0000028
+how to fix it, please visit the webpage mentioned above.
+302 https://cei.kit.ac.kr/cei/index.php?pCode=MN0000028 0
+
+== direct https://www.kit.ac.kr/
+how to fix it, please visit the webpage mentioned above.
+000 https://www.kit.ac.kr/ 0
+
+13:49:23 INFO 국내 중계 서버(KR_PROXY_URL)를 거쳐 접속
+13:49:23 WARNING Retrying (Retry(total=1, connect=0, read=None, redirect=None, status=None)) after connection broken by 'SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')': /cei/index.php?pCode=MN0000028
+13:49:27 WARNING Retrying (Retry(total=0, connect=0, read=None, redirect=None, status=None)) after connection broken by 'SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011)')': /cei/index.php?pCode=MN0000028
+13:49:28 INFO 중간 인증서 2개 보완: cei.kit.ac.kr
+13:49:48 WARNING Retrying (Retry(total=1, connect=0, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='cei.kit.ac.kr', port=443): Read timed out. (read timeout=20.0)")': /cei/index.php?pCode=MN0000028
+13:50:12 WARNING Retrying (Retry(total=0, connect=0, read=None, redirect=None, status=None)) after connection broken by 'ReadTimeoutError("HTTPSConnectionPool(host='cei.kit.ac.kr', port=443): Read timed out. (read timeout=20.0)")': /cei/index.php?pCode=MN0000028
+
+=== univ_kit_notice · 경남정보대학교 평생교육원 - 공지사항
+    목록 25건
+    [ 제외 ] 2026-11-17 ~? | - | 경남정보대학교 평생교육원 | [보건의료아카데미] 2027년 국가자격(면허)소지자 요양보호사 자격증 과정 교육생 모집
+    [ 제외 ] 2026-11-17 ~? | - | 경남정보대학교 평생교육원 | [보건아카데미] 치과보험청구사 2급 정규교육반 수강생 모집 안내(158기 일요반)
+    [ 제외 ] 2026-11-17 ~? | - | 경남정보대학교 평생교육원 | [보건아카데미] 치과보험청구사 2급 정규교육반 수강생 모집 안내(157기 토요반)
+grep: write error: Broken pipe
