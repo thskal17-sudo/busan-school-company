@@ -74,3 +74,14 @@ def test_detail_is_posting_body_when_found():
     p = Posting("pen_school_hire", "2026학년도 한얼고등학교 영어과 시간강사 채용공고", "https://example.org/3",
                 org_name="한얼고등학교", deadline=date(2026, 11, 4), info={"body": body})
     assert row_values(p, "부산교육청 학교인력채용")["상세 내용"] == body
+
+
+def test_workbook_drops_control_characters_from_body(tmp_path):
+    """2026-12-22: 동래종합사회복지관 본문의 제어문자 때문에 엑셀 만들다 멈춰 메일이 못 나갔다."""
+    body = "라인댄스 강사 모집\x0b\n1. 채용분야\x1f 라인댄스"
+    p = Posting("cw_dongnae_notice", "라인댄스 강사\x08 모집", "https://example.org/4",
+                org_name="동래종합사회복지관", deadline=date(2026, 12, 31), info={"body": body})
+    path = build_gangsaitda(tmp_path / "강사잇다.xlsx", [p], {"cw_dongnae_notice": "동래종합사회복지관"}, TEMPLATE)
+    ws = load_workbook(path)["공고"]
+    assert ws["F2"].value == "라인댄스 강사 모집\n1. 채용분야 라인댄스"
+    assert "\x08" not in ws["A2"].value

@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from openpyxl import Workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
@@ -18,6 +19,16 @@ SOON_FILL = PatternFill("solid", fgColor="FFE699")  # D-3 이하
 PROBLEM_FILL = PatternFill("solid", fgColor="F8CBAD")
 UNREACHABLE_FILL = PatternFill("solid", fgColor="E7E6E6")  # 접속 안 됨 (다음 실행 때 다시 수집)
 LINK_FONT = Font(color="0563C1", underline="single")
+
+
+def xlsx_safe(value):
+    """엑셀에 넣을 수 없는 제어문자(원문 본문에 숨어 있는 \x0b 등)를 지운다.
+
+    그대로 두면 openpyxl 이 IllegalCharacterError 로 멈춰 메일까지 못 나간다 (2026-12-22).
+    """
+    if isinstance(value, str):
+        return ILLEGAL_CHARACTERS_RE.sub("", value)
+    return value
 
 POSTING_COLUMNS = [
     ("No", 6), ("분야", 13), ("기관유형", 15), ("기관명", 24), ("지역", 8),
@@ -80,7 +91,7 @@ def _write_postings(ws, postings: list[Posting], today: date, source_names: dict
             p.posted_date, p.deadline, dday_label(p.deadline, today), source_names.get(p.source_id, p.source_id),
         ]
         for col, value in enumerate(values, start=1):
-            cell = ws.cell(row=row, column=col, value=value)
+            cell = ws.cell(row=row, column=col, value=xlsx_safe(value))
             if isinstance(value, date):
                 cell.number_format = "yyyy-mm-dd"
                 cell.alignment = Alignment(horizontal="center")
@@ -105,7 +116,7 @@ def _write_status(ws, results: list[SourceResult]) -> None:
     for n, r in enumerate(results, start=2):
         values = [r.name, r.org_type, r.state, r.fetched, r.matched, r.new, r.error, r.url]
         for col, value in enumerate(values, start=1):
-            ws.cell(row=n, column=col, value=value)
+            ws.cell(row=n, column=col, value=xlsx_safe(value))
         if r.is_problem:
             ws.cell(row=n, column=3).fill = PROBLEM_FILL
         elif r.is_unreachable:

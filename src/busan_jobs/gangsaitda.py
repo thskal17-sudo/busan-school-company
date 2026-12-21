@@ -21,6 +21,7 @@ from openpyxl.styles import Alignment, Font
 
 from .classify import DISTRICTS, infer_district
 from .models import Posting
+from .report_excel import xlsx_safe
 
 TEMPLATE_NAME = "gangsaitda_template.xlsx"
 SHEET = "공고"
@@ -120,7 +121,7 @@ def build_gangsaitda(
         values = row_values(p, source_names.get(p.source_id, ""))
         for name, col in columns.items():
             value = values.get(name)
-            cell = ws.cell(row=n, column=col, value=value if value not in ("", None) else None)
+            cell = ws.cell(row=n, column=col, value=xlsx_safe(value) if value not in ("", None) else None)
             cell.font, cell.alignment = body_font, wrap
             if name == "원문 링크" and value:
                 cell.hyperlink = str(value)
