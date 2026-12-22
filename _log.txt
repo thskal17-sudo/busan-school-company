@@ -1,0 +1,36 @@
+main size 97688
+<a href="//sahoi.bwc.ac.kr/main/" target="_blank" class="bg-dark">평생교육원
+<a href="/sch/sub02/sub0203_05.asp">평생교육원
+<a href="/sch/sub03/sub0304.asp">평생교육학부
+<a href="//sahoi.bwc.ac.kr/main/" class="link" target="_blank">평생교육원
+<a href="//sahoi.bwc.ac.kr/main/" class="btn last" target="_blank">평생교육원
+<a href="//sahoi.bwc.ac.kr/main/" class="link" target="_blank">
+--- all external hosts
+http://domi.bwc.ac.kr/
+http://linc.bwc.ac.kr/www
+http://nurse.bwc.ac.kr/
+http://www.bwc.ac.kr/cyber/ebook/2021ipsi/2021yg/ebook.htm
+http://www.bwc.ac.kr/sch/down/bwc_vision2026.pdf
+http://www.bwc.ac.kr/sch/etc/banner/pop.asp
+http://www.bwc.ac.kr/sch/pop_up/popup0510.htm
+http://www.bwc.ac.kr/sch/student_popup_2.html
+http://www.bwc.ac.kr/sch/sub06/outcome.asp
+https://haksa.bwc.ac.kr/Student/course_any_list.aspx
+https://lw.bwc.ac.kr/pages/index.htm
+https://lw.bwc.ac.kr/pages/sso.php
+https://lw.bwc.ac.kr/pages/sso.php?ts=
+https://lw.bwc.ac.kr/pages/sub.htm?nav_code=bwc1688353199
+https://lw.bwc.ac.kr/pages/sub.htm?nav_code=bwc1693387218
+https://lw.bwc.ac.kr/pages/sub.htm?nav_code=bwc1709788575
+https://malic.bwc.ac.kr/Cheetah/PWCL/Index/
+https://www.bwc.ac.kr/ipsi/index.asp
+=== https://sahoi.bwc.ac.kr:443/
+code=000 conn=0.000000
+=== http://211.220.236.24/
+code=000 conn=0.129070
+=== https://lifelong.bwc.ac.kr/
+code=000 conn=0.136848
+=== https://life.bwc.ac.kr/
+code=000 conn=0.133688
+=== https://edu.bwc.ac.kr/
+code=000 conn=0.137460
