@@ -1779,7 +1779,8 @@ sources:
     pages: 1
     keyword_filter: true
     phase: 3
-    enabled: true
+    enabled: false
+    blocked: "2026-12-19부터 평생교육원 서버(sahoi.bwc.ac.kr)가 국내에서도 연결되지 않음 (대학 본 홈페이지는 열림, 주소 변경 없음). 서버가 살아나면 다시 켠다 (2026-12-29 잠시 끔)"
     verified: true
     options:
       key_param: "no"
