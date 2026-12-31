@@ -27,7 +27,7 @@ from .mailer import (
 )
 from .models import Posting, SourceResult, now_kst
 from .report_excel import build_report, sort_key
-from .school_district import fill_districts
+from .school_district import fill_districts, org_district_map
 from .storage import Store
 
 log = logging.getLogger(__name__)
@@ -338,10 +338,11 @@ def run(
             (p for p in pending if p.status in statuses and is_fresh(p, today, rules)), key=lambda p: sort_key(p, today)
         )
         active = sorted(store.active(today, rules.active_max_age_days, statuses), key=lambda p: sort_key(p, today))
-        # 학교 공고의 구·군을 나이스 학교 주소로 채운다 ('부산' → '부산 해운대구', school_district.py)
-        filled = fill_districts(active, store, http)
+        # 구·군을 모르는 공고: 기관 이름 표(수집처 설정·config/org_districts.yaml), 학교는 나이스 학교 주소로 채운다
+        # ('부산' → '부산 해운대구', school_district.py)
+        filled = fill_districts(new + active, store, http, org_district_map(settings.sources, config_dir))
         if filled:
-            log.info("학교 주소로 구·군 %d건 채움", filled)
+            log.info("기관·학교 주소로 구·군 %d건 채움", filled)
         store.commit()
         closing_soon = [
             p for p in active if p.deadline is not None and 0 <= (p.deadline - today).days <= rules.closing_soon_days
