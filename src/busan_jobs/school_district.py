@@ -8,11 +8,19 @@
 같은 학교를 다시 묻지 않는다 (모르면 '' 로 남김). '○○초등학교병설유치원'은 그 초등학교 주소를 쓴다.
 따로 있는 유치원은 나이스 학교 목록에 없어 같은 이름의 초등학교 주소를 쓴다 (school_names).
 교육청·지원본부 등 부산 전체 기관은 '부산'이 맞다.
+
+나이스보다 먼저 기관 이름 → 구·군 표(org_district_map)를 본다: sources.yaml 에서 구 하나로 정해진 수집처의 기관명
+(사회복지관협회 모음 게시판의 '남산정종합사회복지관' → 북구)과 config/org_districts.yaml 에 적은 부산 전체 기관의 소재지
+(부산광역시체육회 → 동래구 등, 2026-12-31).
 """
 from __future__ import annotations
 
 import logging
 import re
+
+from pathlib import Path
+
+import yaml
 
 from .classify import DISTRICTS, infer_district
 from .models import Posting
@@ -89,13 +97,43 @@ def neis_addresses(http, school: str) -> list[str]:
     return [r.get("ORG_RDNMA", "") for r in rows if r.get("SCHUL_NM") == school]
 
 
-def fill_districts(postings: list[Posting], store, http) -> int:
-    """구·군을 모르는 학교·유치원 공고에 구·군을 채운다 (p.district, 메모리만). 채운 공고 수."""
+def _org_key(org: str) -> str:
+    return _ORG_NOISE.sub("", org or "")
+
+
+def org_district_map(sources=(), config_dir: Path | None = None) -> dict[str, str]:
+    """기관 이름(빈칸 뺀 것) → 구·군. 수집처 설정의 기관명 + config/org_districts.yaml (뒤의 것이 이긴다).
+
+    같은 기관명이 다른 구로 적힌 수집처가 있으면 그 이름은 쓰지 않는다."""
+    seen: dict[str, set[str]] = {}
+    for s in sources:
+        org = (getattr(s, "options", None) or {}).get("org_name")
+        if org and getattr(s, "district", "") in DISTRICTS:
+            seen.setdefault(_org_key(org), set()).add(s.district)
+    out = {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+    path = (config_dir / "org_districts.yaml") if config_dir else None
+    if path and path.exists():
+        for org, district in (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).items():
+            if district not in DISTRICTS:
+                raise ValueError(f"org_districts.yaml: '{org}' 의 구·군 '{district}' 이(가) 부산 구·군이 아님")
+            out[_org_key(str(org))] = district
+    return out
+
+
+def fill_districts(postings: list[Posting], store, http, org_districts: dict[str, str] | None = None) -> int:
+    """구·군을 모르는 공고에 구·군을 채운다 (p.district, 메모리만). 채운 공고 수.
+
+    기관 이름 표(org_districts)에 있으면 그것을, 아니면 학교·유치원은 나이스 학교 주소를 쓴다."""
     filled = lookups = 0
     neis_down = False
     for p in postings:
         text = f"{p.org_name} {p.title}"
         if p.district in DISTRICTS or infer_district(text):
+            continue
+        known = (org_districts or {}).get(_org_key(p.org_name))
+        if known:
+            p.district = known
+            filled += 1
             continue
         for school in school_names(p.org_name, p.title):
             found = store.school_district(school, recheck_before=RECHECK_BEFORE)

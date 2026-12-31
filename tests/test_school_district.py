@@ -137,3 +137,30 @@ def test_fills_kindergarten_truncated_and_twin(tmp_path, monkeypatch):
     # 이름이 같아도 제목에 구 이름이 없으면 고르지 않는다
     other = _post("송정초등학교", "송정초등학교 시간강사")
     assert fill_districts([other], store, http=None) == 0 and region(other) == "부산"
+
+
+def test_org_district_map_from_sources_and_yaml(tmp_path):
+    """2026-12-31: 부산 전체 기관·모음 게시판 공고가 '부산'으로만 나왔다. 기관 이름 표로 구·군을 채운다."""
+    from types import SimpleNamespace as S
+
+    from busan_jobs.config import DEFAULT_CONFIG_DIR
+    from busan_jobs.school_district import org_district_map
+
+    sources = [
+        S(district="북구", options={"org_name": "남산정종합사회복지관"}),
+        S(district="부산전체", options={"org_name": "부산시사회복지관협회"}),
+        S(district="남구", options={"org_name": "두곳복지관"}),
+        S(district="동구", options={"org_name": "두곳복지관"}),  # 서로 다른 구면 쓰지 않는다
+    ]
+    (tmp_path / "org_districts.yaml").write_text("부산광역시체육회: 동래구\n", encoding="utf-8")
+    table = org_district_map(sources, tmp_path)
+    assert table == {"남산정종합사회복지관": "북구", "부산광역시체육회": "동래구"}
+
+    store = Store(tmp_path / "db.sqlite")
+    center, sports, school = _post("남산정종합사회복지관"), _post("부산광역시체육회"), _post("포천초등학교")
+    assert fill_districts([center, sports, school], store, http=None, org_districts=table) == 2
+    assert region(center) == "부산 북구" and region(sports) == "부산 동래구" and region(school) == "부산"
+
+    # 실제 설정 파일도 읽히고 부산 구·군만 들어 있다
+    real = org_district_map((), DEFAULT_CONFIG_DIR)
+    assert real["한국장애인고용공단부산직업능력개발원"] == "기장군"
