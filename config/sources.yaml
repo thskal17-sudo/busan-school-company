@@ -4459,14 +4459,30 @@ sources:
     org_type: 복지관
     district: 남구
     collector: generic_board
-    url: http://www.gamman.or.kr/05_Community/01_impartation.php
+    # 2027-01 홈페이지 개편: 옛 주소(/05_Community/01_impartation.php)는 404. 새 게시판(SW_bbs)으로 옮김
+    url: https://www.gamman.or.kr/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME
     pages: 1
     keyword_filter: true
     phase: 3
     enabled: true
     verified: true
     options:
-      key_param: idx
+      org_name: 감만종합사회복지관
+      org_fixed: true
+      include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
+
+  - id: cw_gamman_hire
+    name: 감만종합사회복지관 - 채용게시판
+    org_type: 복지관
+    district: 남구
+    collector: generic_board
+    url: https://www.gamman.or.kr/SW_bbs/notice/list.php?zipEncode==i2BQ91vt1drjrMCH9MyMetpSfMvWLME
+    pages: 1
+    keyword_filter: true
+    phase: 3
+    enabled: true
+    verified: true
+    options:
       org_name: 감만종합사회복지관
       org_fixed: true
       include: [강사, 코치, 트레이너, 튜터, 멘토, 지도자, 강습, 방과후]
