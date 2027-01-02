@@ -1,0 +1,73 @@
+=== http://www.gamman.or.kr/05_Community/01_impartation.php
+code=404 final=http://www.gamman.or.kr/05_Community/01_impartation.php size=9
+HTTP/1.1 404 Not Found
+Server: Apache
+=== http://www.gamman.or.kr/
+code=200 final=https://www.gamman.or.kr/ size=39006
+HTTP/1.1 302 Found
+Server: Apache
+Location: https://www.gamman.or.kr/
+HTTP/1.0 200 Connection established
+HTTP/1.1 200 OK
+Server: Apache
+<title>감만종합사회복지관
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME">참여마당
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME" target="_self">공지사항
+href="/SW_bbs/notice/list.php?zipEncode==i2BQ91vt1drjrMCH9MyMetpSfMvWLME" target="_self">채용게시판
+href="/SW_bbs/notice/list.php?zipEncode=ZDxzU91vt1drjrMCH9MyMetpSfMvWLME" target="_self">언론보도
+href="/SW_bbs/gallery/list.php?zipEncode=5jxzSXwyN91vt1drjrMCH9MyMetpSfMvWLME" target="_self">사진게시판
+href="/SW_bbs/gallery/list.php?zipEncode=HrxyK91vt1drjrMCH9MyMetpSfMvWLME" target="_self">발간자료
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">공지사항
+href="SW_bbs/notice/list.php?zipEncode==i2BQ91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">채용게시판
+href="SW_bbs/notice/list.php?zipEncode=ZDxzU91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">언론보도
+href="SW_bbs/gallery/list.php?zipEncode=5jxzSXwyN91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">사진게시판
+href="/SW_bbs/gallery/list.php?zipEncode=HrxyK91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">발간자료
+href="/community/sub1.php" class="tab_menu_more current" id="more-1" title="공지사항 더보기">
+href="/community/sub2.php" class="tab_menu_more" id="more-2" title="채용게시판 더보기">
+href="/SW_bbs/notice/view.php?zipEncode=LnwA09MBFD1u9qusKjxyVjMj1ydn90wDU91DLLMDMetpSfMvWLME">  
+href="/SW_bbs/notice/view.php?zipEncode=LnwA09MBFD1u9qusKjxyVjMjZydn90wDU91DLLMDMetpSfMvWLME">
+=== https://www.gamman.or.kr/
+code=200 final=https://www.gamman.or.kr/ size=39006
+HTTP/1.0 200 Connection established
+HTTP/1.1 200 OK
+Server: Apache
+<title>감만종합사회복지관
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME">참여마당
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME" target="_self">공지사항
+href="/SW_bbs/notice/list.php?zipEncode==i2BQ91vt1drjrMCH9MyMetpSfMvWLME" target="_self">채용게시판
+href="/SW_bbs/notice/list.php?zipEncode=ZDxzU91vt1drjrMCH9MyMetpSfMvWLME" target="_self">언론보도
+href="/SW_bbs/gallery/list.php?zipEncode=5jxzSXwyN91vt1drjrMCH9MyMetpSfMvWLME" target="_self">사진게시판
+href="/SW_bbs/gallery/list.php?zipEncode=HrxyK91vt1drjrMCH9MyMetpSfMvWLME" target="_self">발간자료
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">공지사항
+href="SW_bbs/notice/list.php?zipEncode==i2BQ91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">채용게시판
+href="SW_bbs/notice/list.php?zipEncode=ZDxzU91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">언론보도
+href="SW_bbs/gallery/list.php?zipEncode=5jxzSXwyN91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">사진게시판
+href="/SW_bbs/gallery/list.php?zipEncode=HrxyK91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">발간자료
+href="/community/sub1.php" class="tab_menu_more current" id="more-1" title="공지사항 더보기">
+href="/community/sub2.php" class="tab_menu_more" id="more-2" title="채용게시판 더보기">
+href="/SW_bbs/notice/view.php?zipEncode=LnwA09MBFD1u9qusKjxyVjMj1ydn90wDU91DLLMDMetpSfMvWLME">  
+href="/SW_bbs/notice/view.php?zipEncode=LnwA09MBFD1u9qusKjxyVjMjZydn90wDU91DLLMDMetpSfMvWLME">
+=== http://gamman.or.kr/
+code=200 final=https://www.gamman.or.kr/ size=39006
+HTTP/1.1 302 Found
+Server: Apache
+Location: https://www.gamman.or.kr/
+HTTP/1.0 200 Connection established
+HTTP/1.1 200 OK
+Server: Apache
+<title>감만종합사회복지관
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME">참여마당
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME" target="_self">공지사항
+href="/SW_bbs/notice/list.php?zipEncode==i2BQ91vt1drjrMCH9MyMetpSfMvWLME" target="_self">채용게시판
+href="/SW_bbs/notice/list.php?zipEncode=ZDxzU91vt1drjrMCH9MyMetpSfMvWLME" target="_self">언론보도
+href="/SW_bbs/gallery/list.php?zipEncode=5jxzSXwyN91vt1drjrMCH9MyMetpSfMvWLME" target="_self">사진게시판
+href="/SW_bbs/gallery/list.php?zipEncode=HrxyK91vt1drjrMCH9MyMetpSfMvWLME" target="_self">발간자료
+href="/SW_bbs/notice/list.php?zipEncode==u2yPr3BU91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">공지사항
+href="SW_bbs/notice/list.php?zipEncode==i2BQ91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">채용게시판
+href="SW_bbs/notice/list.php?zipEncode=ZDxzU91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">언론보도
+href="SW_bbs/gallery/list.php?zipEncode=5jxzSXwyN91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">사진게시판
+href="/SW_bbs/gallery/list.php?zipEncode=HrxyK91vt1drjrMCH9MyMetpSfMvWLME" class="twoD">발간자료
+href="/community/sub1.php" class="tab_menu_more current" id="more-1" title="공지사항 더보기">
+href="/community/sub2.php" class="tab_menu_more" id="more-2" title="채용게시판 더보기">
+href="/SW_bbs/notice/view.php?zipEncode=LnwA09MBFD1u9qusKjxyVjMj1ydn90wDU91DLLMDMetpSfMvWLME">  
+href="/SW_bbs/notice/view.php?zipEncode=LnwA09MBFD1u9qusKjxyVjMjZydn90wDU91DLLMDMetpSfMvWLME">
